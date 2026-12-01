@@ -78,9 +78,6 @@ CLOUDINARY_STORAGE = {
 # ---------------------------------------------------------
 
 INSTALLED_APPS = [
-    "cloudinary_storage",
-    "cloudinary",
-
     "django.contrib.admin",
     "django.contrib.auth",
     "django.contrib.contenttypes",
@@ -88,6 +85,11 @@ INSTALLED_APPS = [
     "django.contrib.messages",
     "django.contrib.staticfiles",
 
+    # Cloudinary
+    "cloudinary_storage",
+    "cloudinary",
+
+    # Project applications
     "accounts",
     "workshops",
     "proposals",
@@ -222,19 +224,19 @@ USE_TZ = True
 STATIC_URL = "/static/"
 
 STATICFILES_DIRS = [
-    BASE_DIR / "static"
+    BASE_DIR / "static",
 ]
 
 STATIC_ROOT = BASE_DIR / "staticfiles"
 
-# Compatibility setting for django-cloudinary-storage
+# Compatibility with django-cloudinary-storage
 STATICFILES_STORAGE = (
     "django.contrib.staticfiles.storage.StaticFilesStorage"
 )
 
 
 # ---------------------------------------------------------
-# Media files configuration
+# Media and storage configuration
 # ---------------------------------------------------------
 
 MEDIA_URL = "/media/"
