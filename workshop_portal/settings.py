@@ -3,7 +3,7 @@
 Django settings for the Campus Event & Workshop Portal.
 
 Supports local development, PythonAnywhere and Render deployment.
-Secrets are loaded from environment variables or a local .env file.
+Uses Cloudinary for cloud-based media storage.
 """
 
 import os
@@ -63,10 +63,27 @@ CSRF_TRUSTED_ORIGINS = env_list(
 
 
 # ---------------------------------------------------------
+# Cloudinary configuration
+# ---------------------------------------------------------
+
+CLOUDINARY_STORAGE = {
+    "CLOUD_NAME": os.environ.get("CLOUDINARY_CLOUD_NAME", ""),
+    "API_KEY": os.environ.get("CLOUDINARY_API_KEY", ""),
+    "API_SECRET": os.environ.get("CLOUDINARY_API_SECRET", ""),
+}
+
+# Validate credentials when Cloudinary is configured.
+# Credentials will be added to the Render environment later.
+
+
+# ---------------------------------------------------------
 # Installed applications
 # ---------------------------------------------------------
 
 INSTALLED_APPS = [
+    "cloudinary_storage",
+    "cloudinary",
+
     "django.contrib.admin",
     "django.contrib.auth",
     "django.contrib.contenttypes",
@@ -213,15 +230,6 @@ STATICFILES_DIRS = [
 
 STATIC_ROOT = BASE_DIR / "staticfiles"
 
-STORAGES = {
-    "default": {
-        "BACKEND": "django.core.files.storage.FileSystemStorage",
-    },
-    "staticfiles": {
-        "BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage",
-    },
-}
-
 
 # ---------------------------------------------------------
 # Media files configuration
@@ -229,6 +237,15 @@ STORAGES = {
 
 MEDIA_URL = "/media/"
 MEDIA_ROOT = BASE_DIR / "media"
+
+STORAGES = {
+    "default": {
+        "BACKEND": "cloudinary_storage.storage.MediaCloudinaryStorage",
+    },
+    "staticfiles": {
+        "BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage",
+    },
+}
 
 
 # ---------------------------------------------------------
