@@ -1,0 +1,23 @@
+{% extends "dashboard_base.html" %}
+{% block title %}My proposals{% endblock %}
+{% block page_heading %}My proposals{% endblock %}
+{% block page_actions %}<a href="{% url 'proposals:submit' %}" class="btn btn-glow"><i class="bi bi-plus-lg"></i> New proposal</a>{% endblock %}
+{% block content %}
+{% if proposals %}
+  <div class="row g-3">
+    {% for p in proposals %}
+    <div class="col-lg-6" data-reveal>
+      <div class="panel h-100">
+        <div class="d-flex justify-content-between gap-2 mb-2"><h2 class="h5 mb-0">{{ p.title }}</h2><span class="badge rounded-pill text-bg-{{ p.status_class }} align-self-start">{{ p.get_status_display }}</span></div>
+        <p class="small text-muted mb-2">{{ p.speaker_name }} · {{ p.suggested_date|date:"j M Y" }} · {{ p.venue }} · {{ p.expected_capacity }} seats</p>
+        <p>{{ p.description|truncatewords:30 }}</p>
+        {% if p.reviewer_notes %}<div class="note-box"><b>Coordinator notes:</b> {{ p.reviewer_notes }}</div>{% endif %}
+        <small class="text-muted">Submitted {{ p.created_at|date:"j M Y" }}</small>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+{% else %}
+  <div class="panel"><div class="empty-state"><i class="bi bi-lightbulb"></i><h3>No proposals yet</h3><p>Have a topic you want taught? Send it to the coordinators.</p><a class="btn btn-glow" href="{% url 'proposals:submit' %}">Propose a workshop</a></div></div>
+{% endif %}
+{% endblock %}

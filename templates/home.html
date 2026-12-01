@@ -1,0 +1,206 @@
+{% extends "base.html" %}
+{% block title %}Discover. Learn. Build the Future.{% endblock %}
+{% block content %}
+
+<!-- ============================ HERO ============================ -->
+<section class="hero">
+  <div class="hero-bg" aria-hidden="true">
+    <span class="orb orb-1"></span><span class="orb orb-2"></span><span class="orb orb-3"></span>
+    <span class="shape shape-ring"></span><span class="shape shape-square"></span><span class="shape shape-dots"></span>
+    <svg class="hero-net" viewBox="0 0 800 600" fill="none" preserveAspectRatio="xMidYMid slice">
+      <g stroke="rgba(120,160,255,.35)" stroke-width="1.2">
+        <path class="net-line" d="M80 120 L260 220 L430 140 L610 250 L730 160"/>
+        <path class="net-line" d="M260 220 L330 400 L520 460 L610 250"/>
+        <path class="net-line" d="M130 430 L330 400 L430 140"/>
+        <path class="net-line" d="M520 460 L700 420 L730 160"/>
+      </g>
+      <g fill="#7FA6FF">
+        <circle class="net-node" cx="80" cy="120" r="5"/><circle class="net-node" cx="260" cy="220" r="7"/>
+        <circle class="net-node" cx="430" cy="140" r="5"/><circle class="net-node" cx="610" cy="250" r="8"/>
+        <circle class="net-node" cx="730" cy="160" r="5"/><circle class="net-node" cx="330" cy="400" r="6"/>
+        <circle class="net-node" cx="520" cy="460" r="7"/><circle class="net-node" cx="130" cy="430" r="5"/>
+        <circle class="net-node" cx="700" cy="420" r="5"/>
+      </g>
+    </svg>
+  </div>
+
+  <div class="container hero-inner">
+    <div class="row align-items-center g-5">
+      <div class="col-lg-7">
+        <p class="hero-kicker hero-in" style="--d:.05s"><i class="bi bi-stars"></i> Postgraduate Computer Science Department</p>
+        <h1 class="hero-title">
+          <span class="hero-in" style="--d:.15s">Discover.</span>
+          <span class="hero-in" style="--d:.3s">Learn.</span>
+          <span class="hero-in grad-text" style="--d:.45s">Build the Future.</span>
+        </h1>
+        <p class="hero-lead hero-in" style="--d:.6s">Hands-on workshops, research colloquia and technical training led by researchers and industry engineers. Reserve a seat, or propose the session you wish existed.</p>
+        <div class="d-flex flex-wrap gap-3 hero-in" style="--d:.75s">
+          <a href="{% url 'workshops:list' %}" class="btn btn-glow btn-lg">Browse workshops</a>
+          <a href="{% url 'proposals:submit' %}" class="btn btn-ghost btn-lg">Propose a workshop</a>
+        </div>
+      </div>
+
+      <div class="col-lg-5 hero-in" style="--d:.7s">
+        {% if next_session %}
+        <a href="{{ next_session.get_absolute_url }}" class="next-card text-decoration-none" style="--cat: {{ next_session.category.color|default:'#2F6BFF' }}">
+          <span class="next-label"><span class="pulse-dot"></span> Next session</span>
+          <h2 class="next-title">{{ next_session.title }}</h2>
+          <p class="next-meta"><i class="bi bi-person-video3"></i> {{ next_session.speaker_name }}</p>
+          <p class="next-meta"><i class="bi bi-calendar3"></i> {{ next_session.date|date:"l, j F" }} · {{ next_session.start_time|time:"g:i A" }}</p>
+          <p class="next-meta"><i class="bi bi-geo-alt"></i> {{ next_session.venue }}</p>
+          <div class="countdown" data-countdown="{{ next_session.start_datetime|date:'c' }}">
+            <div><b data-unit="d">0</b><small>days</small></div>
+            <div><b data-unit="h">0</b><small>hours</small></div>
+            <div><b data-unit="m">0</b><small>min</small></div>
+            <div><b data-unit="s">0</b><small>sec</small></div>
+          </div>
+          <span class="next-seats">{{ next_session.seats_left }} of {{ next_session.seat_limit }} seats left</span>
+        </a>
+        {% else %}
+        <div class="next-card">
+          <span class="next-label"><span class="pulse-dot"></span> Coming soon</span>
+          <h2 class="next-title">No sessions are scheduled yet</h2>
+          <p class="next-meta">Have an idea for a workshop? Send us a proposal and the coordinators will review it.</p>
+          <a href="{% url 'proposals:submit' %}" class="btn btn-glow mt-2">Propose a workshop</a>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+  <div class="hero-fade" aria-hidden="true"></div>
+</section>
+
+<!-- ============================ STATS ============================ -->
+<section class="stats-strip">
+  <div class="container">
+    <div class="row g-3">
+      <div class="col-6 col-lg-3"><div class="stat-tile" data-reveal><i class="bi bi-calendar2-event"></i><b data-count="{{ stats.workshops }}">0</b><span>Workshops & talks</span></div></div>
+      <div class="col-6 col-lg-3"><div class="stat-tile" data-reveal style="--rd:.08s"><i class="bi bi-person-video3"></i><b data-count="{{ stats.speakers }}">0</b><span>Visiting speakers</span></div></div>
+      <div class="col-6 col-lg-3"><div class="stat-tile" data-reveal style="--rd:.16s"><i class="bi bi-mortarboard"></i><b data-count="{{ stats.students }}">0</b><span>Students on the portal</span></div></div>
+      <div class="col-6 col-lg-3"><div class="stat-tile" data-reveal style="--rd:.24s"><i class="bi bi-ticket-perforated"></i><b data-count="{{ stats.registrations }}">0</b><span>Seats booked</span></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================ FEATURED ============================ -->
+<section class="section">
+  <div class="container">
+    <div class="section-head" data-reveal>
+      <div>
+        <h2>Featured workshops</h2>
+        <p>The sessions students are filling first.</p>
+      </div>
+      <a href="{% url 'workshops:list' %}" class="btn btn-outline-portal">See all workshops</a>
+    </div>
+    {% if featured %}
+      <div class="row g-4">
+        {% for w in featured %}
+          <div class="col-md-6 col-lg-4" data-reveal style="--rd:{{ forloop.counter0 }}00ms">{% include "includes/_workshop_card.html" %}</div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="empty-state" data-reveal><i class="bi bi-calendar-x"></i><h3>No upcoming workshops yet</h3><p>Coordinators publish new sessions regularly. Check back soon or propose one yourself.</p><a class="btn btn-glow" href="{% url 'proposals:submit' %}">Propose a workshop</a></div>
+    {% endif %}
+  </div>
+</section>
+
+<!-- ============================ CATEGORIES ============================ -->
+<section class="section section-tint">
+  <div class="container">
+    <div class="section-head" data-reveal>
+      <div><h2>Explore by topic</h2><p>Six tracks that cover the department's teaching and research.</p></div>
+    </div>
+    <div class="row g-3">
+      {% for c in categories %}
+        <div class="col-6 col-lg-4" data-reveal style="--rd:{{ forloop.counter0 }}00ms">
+          <a href="{% url 'workshops:list' %}?category={{ c.slug }}" class="topic-card" style="--cat: {{ c.color }}">
+            <span class="topic-icon"><i class="bi {{ c.icon }}"></i></span>
+            <span class="topic-name">{{ c.name }}</span>
+            <span class="topic-count">{{ c.upcoming_count }} upcoming</span>
+          </a>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- ============================ TIMELINE ============================ -->
+<section class="section">
+  <div class="container">
+    <div class="row g-5">
+      <div class="col-lg-5" data-reveal>
+        <h2>On the calendar</h2>
+        <p class="lead-muted">Plan your next few weeks. Every session below accepts registration right now.</p>
+        <a class="btn btn-glow" href="{% url 'workshops:list' %}">Open full schedule</a>
+      </div>
+      <div class="col-lg-7">
+        {% if timeline %}
+        <ol class="timeline list-unstyled">
+          {% for w in timeline %}
+            <li class="timeline-item" data-reveal style="--rd:{{ forloop.counter0 }}00ms; --cat: {{ w.category.color|default:'#2F6BFF' }}">
+              <div class="tl-date"><b>{{ w.date|date:"j" }}</b><span>{{ w.date|date:"M" }}</span></div>
+              <div class="tl-body">
+                <a href="{{ w.get_absolute_url }}" class="tl-title">{{ w.title }}</a>
+                <div class="tl-meta">{{ w.speaker_name }} · {{ w.start_time|time:"g:i A" }} · {{ w.venue }}</div>
+              </div>
+              <span class="badge rounded-pill text-bg-{{ w.status_class }}">{{ w.status_label }}</span>
+            </li>
+          {% endfor %}
+        </ol>
+        {% else %}
+          <div class="empty-state" data-reveal><i class="bi bi-calendar-x"></i><h3>Nothing scheduled</h3><p>New sessions will appear here as soon as coordinators publish them.</p></div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================ SPEAKERS ============================ -->
+<section class="section section-tint">
+  <div class="container">
+    <div class="section-head" data-reveal>
+      <div><h2>Speakers on the portal</h2><p>Researchers and engineers who teach here.</p></div>
+    </div>
+    {% if speakers %}
+    <div class="row g-4">
+      {% for s in speakers %}
+        <div class="col-sm-6 col-lg-4" data-reveal style="--rd:{{ forloop.counter0 }}00ms">
+          <div class="speaker-card">
+            <span class="speaker-avatar">{{ s.speaker_name|slice:":1" }}</span>
+            <div>
+              <h3>{{ s.speaker_name }}</h3>
+              <p>{{ s.speaker_title|default:"Guest speaker" }}</p>
+              <span class="speaker-sessions">{{ s.sessions }} session{{ s.sessions|pluralize }}</span>
+            </div>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+    {% else %}
+      <div class="empty-state" data-reveal><i class="bi bi-person-video3"></i><h3>Speakers will appear here</h3><p>Speaker profiles are built from scheduled workshops.</p></div>
+    {% endif %}
+  </div>
+</section>
+
+<!-- ============================ DEPARTMENT ============================ -->
+<section class="section">
+  <div class="container">
+    <div class="dept-panel" data-reveal>
+      <div class="row align-items-center g-4">
+        <div class="col-lg-7">
+          <h2>A department that builds things</h2>
+          <p>Our postgraduate programme blends rigorous theory with studio-style practice in artificial intelligence, security, cloud systems, data engineering and software design. This portal replaces scattered spreadsheets with one verified place to schedule sessions, confirm seats and invite new ideas.</p>
+          <a href="{% url 'about' %}" class="btn btn-light btn-lg">Meet the department</a>
+        </div>
+        <div class="col-lg-5">
+          <ul class="dept-points list-unstyled">
+            <li><i class="bi bi-check2-circle"></i> One verified record for every session</li>
+            <li><i class="bi bi-check2-circle"></i> Seat limits enforced automatically</li>
+            <li><i class="bi bi-check2-circle"></i> Student proposals reviewed by coordinators</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

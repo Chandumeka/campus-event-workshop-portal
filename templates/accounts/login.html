@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Log in{% endblock %}
+{% block content %}
+<section class="auth-wrap">
+  <div class="container">
+    <div class="auth-card mx-auto">
+      <h1>Welcome back</h1>
+      <p class="text-muted">Log in with your username or email to register for workshops and manage your proposals.</p>
+      {% include "includes/_form_errors.html" %}
+      <form method="post" class="needs-validation" novalidate data-loading-form>
+        {% csrf_token %}
+        <input type="hidden" name="next" value="{{ next }}">
+        {% include "includes/_field.html" with field=form.username %}
+        {% include "includes/_field.html" with field=form.password %}
+        <button class="btn btn-glow btn-lg w-100 mt-2" type="submit"><span class="btn-label">Log in</span></button>
+      </form>
+      <p class="text-center small mt-4 mb-0">New to the portal? <a href="{% url 'accounts:signup' %}">Create an account</a></p>
+    </div>
+  </div>
+</section>
+{% endblock %}

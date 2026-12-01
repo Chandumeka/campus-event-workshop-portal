@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+{% block title %}{{ workshop.title }}{% endblock %}
+{% block meta_description %}{{ workshop.description|truncatechars:150 }}{% endblock %}
+{% block content %}
+<section class="page-hero detail-hero" style="--cat: {{ workshop.category.color|default:'#2F6BFF' }}">
+  <div class="container">
+    <nav aria-label="breadcrumb"><ol class="breadcrumb breadcrumb-light"><li class="breadcrumb-item"><a href="{% url 'workshops:list' %}">Workshops</a></li><li class="breadcrumb-item active" aria-current="page">Details</li></ol></nav>
+    <span class="cat-pill cat-pill-light"><i class="bi {{ workshop.category.icon|default:'bi-grid' }}"></i> {{ workshop.category.name|default:"General" }}</span>
+    <h1 class="mt-3">{{ workshop.title }}</h1>
+    <p><i class="bi bi-person-video3"></i> {{ workshop.speaker_name }}{% if workshop.speaker_title %} · {{ workshop.speaker_title }}{% endif %}</p>
+  </div>
+</section>
+
+<section class="section pt-4">
+  <div class="container">
+    <div class="row g-4">
+      <div class="col-lg-8">
+        <div class="panel" data-reveal>
+          <h2 class="panel-title">About this session</h2>
+          <div class="prose">{{ workshop.description|linebreaks }}</div>
+        </div>
+
+        {% if can_manage %}
+        <div class="panel mt-4" data-reveal>
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <h2 class="panel-title mb-0">Registered students ({{ registrations|length }})</h2>
+            <div class="d-flex gap-2">
+              <a href="{% url 'workshops:edit' workshop.pk %}" class="btn btn-sm btn-outline-portal"><i class="bi bi-pencil"></i> Edit</a>
+              <a href="{% url 'workshops:delete' workshop.pk %}" class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i> Delete</a>
+            </div>
+          </div>
+          {% if registrations %}
+          <div class="table-responsive">
+            <table class="table portal-table align-middle mb-0">
+              <thead><tr><th>Student</th><th>Email</th><th>Registered</th></tr></thead>
+              <tbody>
+                {% for r in registrations %}
+                  <tr><td><span class="d-inline-flex align-items-center gap-2">{% include "includes/_avatar.html" with profile=r.user.profile size="sm" %}{{ r.user.get_full_name|default:r.user.username }}</span></td><td>{{ r.user.email|default:"—" }}</td><td>{{ r.created_at|date:"j M, g:i A" }}</td></tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+          {% else %}<p class="text-muted mb-0">Nobody has registered yet.</p>{% endif %}
+        </div>
+        {% endif %}
+      </div>
+
+      <div class="col-lg-4">
+        <aside class="panel sticky-panel" data-reveal style="--rd:.1s">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <span class="badge rounded-pill text-bg-{{ workshop.status_class }} fs-6">{{ workshop.status_label }}</span>
+            {% if user_registered %}<span class="registered-flag"><i class="bi bi-check-circle-fill"></i> You're registered</span>{% endif %}
+          </div>
+          <ul class="detail-list list-unstyled">
+            <li><i class="bi bi-calendar3"></i><div><b>{{ workshop.date|date:"l, j F Y" }}</b><small>Session date</small></div></li>
+            <li><i class="bi bi-clock"></i><div><b>{{ workshop.start_time|time:"g:i A" }} – {{ workshop.end_time|time:"g:i A" }}</b><small>{{ workshop.duration_display }}</small></div></li>
+            <li><i class="bi bi-geo-alt"></i><div><b>{{ workshop.venue }}</b><small>Venue</small></div></li>
+          </ul>
+          <div class="seat-meter mb-3">
+            <div class="seat-meter-bar"><span style="width: {{ workshop.fill_percent }}%"></span></div>
+            <div class="seat-meter-label"><span><strong>{{ workshop.seats_left }}</strong> of {{ workshop.seat_limit }} seats left</span><span>{{ workshop.fill_percent }}% full</span></div>
+          </div>
+
+          {% if user.is_authenticated %}
+            {% if user_registered %}
+              {% if not workshop.is_past %}
+              <form method="post" action="{% url 'workshops:cancel' workshop.pk %}" data-loading-form>{% csrf_token %}
+                <button class="btn btn-outline-danger w-100" type="submit"><span class="btn-label">Cancel my registration</span></button>
+              </form>
+              {% endif %}
+            {% elif workshop.can_register %}
+              <form method="post" action="{% url 'workshops:register' workshop.pk %}" data-loading-form>{% csrf_token %}
+                <button class="btn btn-glow w-100 btn-lg" type="submit"><span class="btn-label">Reserve my seat</span></button>
+              </form>
+            {% else %}
+              <button class="btn btn-secondary w-100" disabled>{% if workshop.is_past %}This session has ended{% elif not workshop.registration_open %}Registration closed{% else %}Workshop full{% endif %}</button>
+            {% endif %}
+          {% else %}
+            <a class="btn btn-glow w-100 btn-lg" href="{% url 'accounts:login' %}?next={{ request.path }}">Log in to register</a>
+            <p class="small text-muted text-center mt-2 mb-0">New here? <a href="{% url 'accounts:signup' %}">Create an account</a></p>
+          {% endif %}
+        </aside>
+      </div>
+    </div>
+
+    {% if related %}
+    <h2 class="mt-5 mb-3" data-reveal>More in {{ workshop.category.name }}</h2>
+    <div class="row g-4">
+      {% for w in related %}<div class="col-md-6 col-lg-4" data-reveal>{% include "includes/_workshop_card.html" %}</div>{% endfor %}
+    </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,72 @@
+{% extends "dashboard_base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block page_heading %}Hello, {{ user.first_name|default:user.username }}{% endblock %}
+{% block page_sub %}<p class="app-sub">{% if is_coordinator %}Coordinator overview of the whole portal.{% else %}Your registrations, proposals and workshops.{% endif %}</p>{% endblock %}
+{% block page_actions %}<a href="{% url 'workshops:create' %}" class="btn btn-glow"><i class="bi bi-plus-lg"></i> New workshop</a>{% endblock %}
+{% block content %}
+<div class="row g-3 mb-4">
+  {% for label, value, icon, tone in stats %}
+  <div class="col-6 col-xl-3" data-reveal style="--rd:{{ forloop.counter0 }}00ms">
+    <div class="stat-card tone-{{ tone }}"><span class="stat-icon"><i class="bi {{ icon }}"></i></span><b data-count="{{ value }}">0</b><span>{{ label }}</span></div>
+  </div>
+  {% endfor %}
+</div>
+
+<div class="row g-4">
+  <div class="col-xl-8">
+    <div class="panel mb-4">
+      <div class="d-flex justify-content-between align-items-center mb-3"><h2 class="panel-title mb-0">{% if is_coordinator %}Recently added workshops{% else %}My workshops{% endif %}</h2><a href="{% url 'workshops:manage' %}" class="small">Manage all</a></div>
+      {% if recent_workshops %}
+      <div class="table-responsive">
+        <table class="table portal-table align-middle mb-0">
+          <thead><tr><th>Workshop</th><th>Date</th><th>Seats</th><th>Status</th><th class="text-end"></th></tr></thead>
+          <tbody>
+            {% for w in recent_workshops %}
+            <tr>
+              <td><a href="{{ w.get_absolute_url }}" class="fw-semibold text-decoration-none">{{ w.title }}</a><div class="small text-muted">{{ w.speaker_name }}</div></td>
+              <td class="text-nowrap">{{ w.date|date:"j M Y" }}</td>
+              <td class="text-nowrap">{{ w.seats_taken }} / {{ w.seat_limit }}</td>
+              <td><span class="badge rounded-pill text-bg-{{ w.status_class }}">{{ w.status_label }}</span></td>
+              <td class="text-end"><a class="btn btn-sm btn-icon-light" href="{% url 'workshops:edit' w.pk %}" aria-label="Edit {{ w.title }}"><i class="bi bi-pencil"></i></a></td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+        <div class="empty-state py-4"><i class="bi bi-calendar-plus"></i><h3>No workshops yet</h3><p>Workshops you create will be listed here.</p></div>
+      {% endif %}
+    </div>
+
+    <div class="panel">
+      <h2 class="panel-title">My upcoming sessions</h2>
+      {% if upcoming_registered %}
+        <div class="row g-3">{% for w in upcoming_registered %}<div class="col-md-6">{% include "includes/_workshop_card.html" %}</div>{% endfor %}</div>
+      {% else %}
+        <p class="text-muted mb-2">You haven't reserved a seat for an upcoming session.</p>
+        <a class="btn btn-outline-portal btn-sm" href="{% url 'workshops:list' %}">Find a workshop</a>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="col-xl-4">
+    <div class="panel mb-4 text-center">
+      {% include "includes/_avatar.html" with profile=profile size="lg" %}
+      <h2 class="h5 mt-3 mb-0">{{ profile.display_name }}</h2>
+      <p class="small text-muted mb-3">{{ user.email|default:"No email on file" }}</p>
+      <a href="{% url 'accounts:profile' %}" class="btn btn-outline-portal btn-sm">View profile</a>
+      <a href="{% url 'accounts:profile_edit' %}" class="btn btn-outline-portal btn-sm">Edit</a>
+    </div>
+    <div class="panel">
+      <h2 class="panel-title">Recent activity</h2>
+      {% if activity %}
+      <ul class="list-unstyled activity-list mb-0">
+        {% for item in activity %}
+          <li><i class="bi {{ item.icon }}"></i><div><a href="{{ item.url }}" class="text-decoration-none">{{ item.text }}</a><small>{{ item.when|timesince }} ago</small></div></li>
+        {% endfor %}
+      </ul>
+      {% else %}<p class="text-muted mb-0">Activity will appear here as things happen.</p>{% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,45 @@
+{% extends "dashboard_base.html" %}
+{% block title %}My profile{% endblock %}
+{% block page_heading %}My profile{% endblock %}
+{% block page_actions %}<a href="{% url 'accounts:profile_edit' %}" class="btn btn-glow"><i class="bi bi-pencil"></i> Edit profile</a>{% endblock %}
+{% block content %}
+<div class="row g-4">
+  <div class="col-lg-4">
+    <div class="panel text-center profile-card">
+      {% include "includes/_avatar.html" with profile=profile size="xl" %}
+      <h2 class="mt-3 mb-0">{{ profile.display_name }}</h2>
+      <p class="text-muted mb-2">@{{ user.username }}</p>
+      <span class="badge rounded-pill {% if is_coordinator %}text-bg-primary{% else %}text-bg-light border{% endif %}">{% if is_coordinator %}Coordinator{% else %}Student{% endif %}</span>
+      <ul class="list-unstyled text-start mt-4 mb-0 detail-list">
+        <li><i class="bi bi-envelope"></i><div><b>{{ user.email|default:"Not provided" }}</b><small>Email</small></div></li>
+        <li><i class="bi bi-mortarboard"></i><div><b>{{ profile.program|default:"Not provided" }}</b><small>Programme</small></div></li>
+        <li><i class="bi bi-calendar-check"></i><div><b>{{ user.date_joined|date:"j F Y" }}</b><small>Member since</small></div></li>
+      </ul>
+    </div>
+  </div>
+  <div class="col-lg-8">
+    <div class="row g-3 mb-4">
+      <div class="col-4"><div class="mini-stat"><b data-count="{{ registration_count }}">0</b><span>Registrations</span></div></div>
+      <div class="col-4"><div class="mini-stat"><b data-count="{{ proposal_count }}">0</b><span>Proposals</span></div></div>
+      <div class="col-4"><div class="mini-stat"><b data-count="{{ workshop_count }}">0</b><span>Workshops created</span></div></div>
+    </div>
+    <div class="panel mb-4">
+      <h2 class="panel-title">About me</h2>
+      <p class="mb-0">{{ profile.bio|default:"You haven't added a bio yet. Use Edit profile to tell others about your interests." }}</p>
+    </div>
+    <div class="panel">
+      <h2 class="panel-title">My recent registrations</h2>
+      {% if registrations %}
+        <ul class="list-unstyled activity-list mb-0">
+          {% for r in registrations %}
+            <li><i class="bi bi-ticket-perforated"></i><div><a href="{{ r.workshop.get_absolute_url }}" class="fw-semibold text-decoration-none">{{ r.workshop.title }}</a><small>{{ r.workshop.date|date:"j M Y" }} · {{ r.workshop.venue }}</small></div><span class="badge rounded-pill text-bg-{{ r.workshop.status_class }} ms-auto">{{ r.workshop.status_label }}</span></li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <p class="text-muted mb-2">You haven't registered for a workshop yet.</p>
+        <a href="{% url 'workshops:list' %}" class="btn btn-outline-portal btn-sm">Browse workshops</a>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

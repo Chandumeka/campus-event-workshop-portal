@@ -1,0 +1,43 @@
+<footer class="portal-footer">
+  <div class="container">
+    <div class="row g-4 py-5">
+      <div class="col-lg-5">
+        <a class="brand text-white text-decoration-none d-inline-flex" href="{% url 'home' %}">
+          <span class="brand-mark"><i class="bi bi-cpu"></i></span>
+          <span class="brand-text">PG CS <strong>Workshops</strong></span>
+        </a>
+        <p class="mt-3 footer-muted">The Postgraduate Computer Science Department's home for hands-on workshops, research colloquia, seminar series and technical training.</p>
+      </div>
+      <div class="col-6 col-lg-2 offset-lg-1">
+        <h6>Explore</h6>
+        <ul class="list-unstyled footer-links">
+          <li><a href="{% url 'home' %}">Home</a></li>
+          <li><a href="{% url 'workshops:list' %}">All workshops</a></li>
+          <li><a href="{% url 'workshops:list' %}?when=past">Past sessions</a></li>
+          <li><a href="{% url 'about' %}">About the department</a></li>
+        </ul>
+      </div>
+      <div class="col-6 col-lg-2">
+        <h6>Participate</h6>
+        <ul class="list-unstyled footer-links">
+          <li><a href="{% url 'proposals:submit' %}">Propose a workshop</a></li>
+          {% if user.is_authenticated %}
+            <li><a href="{% url 'dashboard' %}">Dashboard</a></li>
+            <li><a href="{% url 'accounts:profile' %}">My profile</a></li>
+          {% else %}
+            <li><a href="{% url 'accounts:login' %}">Log in</a></li>
+            <li><a href="{% url 'accounts:signup' %}">Create account</a></li>
+          {% endif %}
+        </ul>
+      </div>
+      <div class="col-lg-2 d-none d-lg-block">
+        <h6>Visit</h6>
+        <p class="footer-muted small mb-0">Department of Computer Science<br>Postgraduate Block, Main Campus</p>
+      </div>
+    </div>
+    <div class="footer-bottom d-flex flex-column flex-md-row justify-content-between gap-2 py-3">
+      <span>&copy; {% now "Y" %} Postgraduate Computer Science Department.</span>
+      <span>Built with Django.</span>
+    </div>
+  </div>
+</footer>

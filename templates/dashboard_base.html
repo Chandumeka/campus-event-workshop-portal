@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block body_class %}app-body{% endblock %}
+{% block layout %}
+<div class="app-shell">
+  <aside class="app-sidebar offcanvas-lg offcanvas-start" tabindex="-1" id="appSidebar" aria-label="Dashboard navigation">
+    <div class="offcanvas-header d-lg-none"><button type="button" class="btn-close btn-close-white ms-auto" data-bs-dismiss="offcanvas" data-bs-target="#appSidebar" aria-label="Close"></button></div>
+    {% include "includes/_sidebar.html" %}
+  </aside>
+  <div class="app-main">
+    <div class="app-topbar">
+      <button class="btn btn-icon-dark d-lg-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#appSidebar" aria-controls="appSidebar" aria-label="Open menu"><i class="bi bi-list fs-4"></i></button>
+      <div>
+        <h1 class="app-title">{% block page_heading %}Dashboard{% endblock %}</h1>
+        {% block page_sub %}{% endblock %}
+      </div>
+      <div class="ms-auto d-flex gap-2">{% block page_actions %}{% endblock %}</div>
+    </div>
+    <main id="main" class="app-content page-enter">
+      {% block content %}{% endblock %}
+    </main>
+  </div>
+</div>
+{% endblock %}

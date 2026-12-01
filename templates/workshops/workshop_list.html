@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}Workshops{% endblock %}
+{% block content %}
+<section class="page-hero">
+  <div class="container">
+    <h1>Workshops & events</h1>
+    <p>Hands-on sessions, colloquia and training from the department.</p>
+  </div>
+</section>
+
+<section class="section pt-4">
+  <div class="container">
+    <form method="get" class="filter-bar" data-loading-form>
+      <div class="segmented" role="tablist" aria-label="Show">
+        <a class="{% if when == 'upcoming' %}active{% endif %}" href="?when=upcoming{% if category_slug %}&category={{ category_slug }}{% endif %}{% if query %}&q={{ query|urlencode }}{% endif %}">Upcoming</a>
+        <a class="{% if when == 'past' %}active{% endif %}" href="?when=past{% if category_slug %}&category={{ category_slug }}{% endif %}{% if query %}&q={{ query|urlencode }}{% endif %}">Past</a>
+        <a class="{% if when == 'all' %}active{% endif %}" href="?when=all{% if category_slug %}&category={{ category_slug }}{% endif %}{% if query %}&q={{ query|urlencode }}{% endif %}">All</a>
+      </div>
+      <input type="hidden" name="when" value="{{ when }}">
+      <div class="filter-fields">
+        <div class="input-icon"><i class="bi bi-search"></i><input type="search" name="q" value="{{ query }}" class="form-control" placeholder="Search title, speaker or venue" aria-label="Search workshops"></div>
+        <select name="category" class="form-select" aria-label="Filter by category">
+          <option value="">All categories</option>
+          {% for c in categories %}<option value="{{ c.slug }}" {% if c.slug == category_slug %}selected{% endif %}>{{ c.name }}</option>{% endfor %}
+        </select>
+        <button class="btn btn-glow" type="submit"><span class="btn-label">Apply</span></button>
+        {% if query or category_slug %}<a class="btn btn-outline-portal" href="?when={{ when }}">Clear</a>{% endif %}
+      </div>
+    </form>
+
+    <p class="result-count">{{ total_count }} workshop{{ total_count|pluralize }} found</p>
+
+    {% if page_obj.object_list %}
+      <div class="row g-4">
+        {% for w in page_obj %}
+          <div class="col-md-6 col-xl-4" data-reveal style="--rd:{{ forloop.counter0 }}00ms">{% include "includes/_workshop_card.html" %}</div>
+        {% endfor %}
+      </div>
+      {% include "includes/_pagination.html" %}
+    {% else %}
+      <div class="empty-state mt-3">
+        <i class="bi bi-calendar-x"></i>
+        <h3>No workshops match</h3>
+        <p>{% if query or category_slug %}Try a different search or clear the filters.{% else %}There are no {{ when }} workshops yet.{% endif %}</p>
+        {% if user.is_authenticated %}<a class="btn btn-glow" href="{% url 'workshops:create' %}">Create a workshop</a>{% else %}<a class="btn btn-glow" href="{% url 'proposals:submit' %}">Propose a workshop</a>{% endif %}
+      </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

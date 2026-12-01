@@ -1,0 +1,27 @@
+{% extends "dashboard_base.html" %}
+{% block title %}Propose a workshop{% endblock %}
+{% block page_heading %}Propose a workshop{% endblock %}
+{% block page_sub %}<p class="app-sub">Proposals are reviewed by coordinators and kept separate from the confirmed schedule.</p>{% endblock %}
+{% block content %}
+<div class="panel">
+  {% include "includes/_form_errors.html" %}
+  <form method="post" class="needs-validation" novalidate data-loading-form>
+    {% csrf_token %}
+    <h2 class="panel-title">The session</h2>
+    <div class="row g-3">
+      <div class="col-lg-8">{% include "includes/_field.html" with field=form.title %}</div>
+      <div class="col-lg-4">{% include "includes/_field.html" with field=form.speaker_name %}</div>
+      <div class="col-md-4">{% include "includes/_field.html" with field=form.suggested_date %}</div>
+      <div class="col-md-5">{% include "includes/_field.html" with field=form.venue %}</div>
+      <div class="col-md-3">{% include "includes/_field.html" with field=form.expected_capacity %}</div>
+      <div class="col-12">{% include "includes/_field.html" with field=form.description %}</div>
+    </div>
+    <h2 class="panel-title mt-3">Your details</h2>
+    <div class="row g-3">
+      <div class="col-md-6">{% include "includes/_field.html" with field=form.submitter_name %}</div>
+      <div class="col-md-6">{% include "includes/_field.html" with field=form.submitter_email %}</div>
+    </div>
+    <button class="btn btn-glow btn-lg mt-2" type="submit"><span class="btn-label">Submit proposal</span></button>
+  </form>
+</div>
+{% endblock %}

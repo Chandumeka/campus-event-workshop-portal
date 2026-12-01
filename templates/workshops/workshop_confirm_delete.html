@@ -1,0 +1,15 @@
+{% extends "dashboard_base.html" %}
+{% block title %}Delete workshop{% endblock %}
+{% block page_heading %}Delete workshop{% endblock %}
+{% block content %}
+<div class="panel confirm-panel mx-auto">
+  <div class="confirm-icon"><i class="bi bi-trash3"></i></div>
+  <h2 class="text-center">Delete “{{ object.title }}”?</h2>
+  <p class="text-center text-muted">Scheduled for {{ object.date|date:"j F Y" }} at {{ object.venue }}. This permanently removes the workshop{% if object.registered_count %} and cancels the <strong>{{ object.registered_count }}</strong> seat registration{{ object.registered_count|pluralize }}{% endif %}. This cannot be undone.</p>
+  <form method="post" class="d-flex gap-2 justify-content-center" data-loading-form>
+    {% csrf_token %}
+    <button type="submit" class="btn btn-danger btn-lg"><span class="btn-label">Yes, delete workshop</span></button>
+    <a href="{{ object.get_absolute_url }}" class="btn btn-outline-portal btn-lg">Keep it</a>
+  </form>
+</div>
+{% endblock %}

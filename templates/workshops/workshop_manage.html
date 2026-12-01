@@ -1,0 +1,40 @@
+{% extends "dashboard_base.html" %}
+{% block title %}Manage workshops{% endblock %}
+{% block page_heading %}Workshop management{% endblock %}
+{% block page_sub %}<p class="app-sub">{% if is_coordinator %}All workshops in the portal.{% else %}Workshops you created.{% endif %}</p>{% endblock %}
+{% block page_actions %}<a href="{% url 'workshops:create' %}" class="btn btn-glow"><i class="bi bi-plus-lg"></i> New workshop</a>{% endblock %}
+{% block content %}
+<div class="panel">
+  <form method="get" class="d-flex gap-2 mb-3 flex-wrap">
+    <div class="input-icon flex-grow-1"><i class="bi bi-search"></i><input type="search" class="form-control" name="q" value="{{ query }}" placeholder="Search title, speaker or venue" aria-label="Search"></div>
+    <button class="btn btn-glow" type="submit">Search</button>
+    {% if query %}<a href="{% url 'workshops:manage' %}" class="btn btn-outline-portal">Clear</a>{% endif %}
+  </form>
+  {% if page_obj.object_list %}
+  <div class="table-responsive">
+    <table class="table portal-table align-middle">
+      <thead><tr><th>Workshop</th><th>Date</th><th>Venue</th><th>Seats</th><th>Status</th><th class="text-end">Actions</th></tr></thead>
+      <tbody>
+        {% for w in page_obj %}
+        <tr>
+          <td><a class="fw-semibold text-decoration-none" href="{{ w.get_absolute_url }}">{{ w.title }}</a><div class="small text-muted">{{ w.speaker_name }} · {{ w.category.name|default:"—" }}</div></td>
+          <td class="text-nowrap">{{ w.date|date:"j M Y" }}<div class="small text-muted">{{ w.start_time|time:"g:i A" }}</div></td>
+          <td>{{ w.venue }}</td>
+          <td class="text-nowrap">{{ w.seats_taken }} / {{ w.seat_limit }}</td>
+          <td><span class="badge rounded-pill text-bg-{{ w.status_class }}">{{ w.status_label }}</span></td>
+          <td class="text-end text-nowrap">
+            <a href="{{ w.get_absolute_url }}" class="btn btn-sm btn-icon-light" title="View" aria-label="View {{ w.title }}"><i class="bi bi-eye"></i></a>
+            <a href="{% url 'workshops:edit' w.pk %}" class="btn btn-sm btn-icon-light" title="Edit" aria-label="Edit {{ w.title }}"><i class="bi bi-pencil"></i></a>
+            <a href="{% url 'workshops:delete' w.pk %}" class="btn btn-sm btn-icon-light text-danger" title="Delete" aria-label="Delete {{ w.title }}"><i class="bi bi-trash"></i></a>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% include "includes/_pagination.html" %}
+  {% else %}
+  <div class="empty-state"><i class="bi bi-calendar-plus"></i><h3>{% if query %}No workshops match “{{ query }}”{% else %}No workshops yet{% endif %}</h3><p>Create the first session and it will appear here.</p><a class="btn btn-glow" href="{% url 'workshops:create' %}">Create a workshop</a></div>
+  {% endif %}
+</div>
+{% endblock %}

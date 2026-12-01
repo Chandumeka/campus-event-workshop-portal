@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}About the department{% endblock %}
+{% block content %}
+<section class="page-hero">
+  <div class="container">
+    <h1>About the department</h1>
+    <p>Postgraduate Computer Science: where research meets practice.</p>
+  </div>
+</section>
+<section class="section">
+  <div class="container">
+    <div class="row g-5">
+      <div class="col-lg-7" data-reveal>
+        <h2>What we do</h2>
+        <p class="lead-muted">The department runs a year-round programme of technical events alongside its postgraduate courses.</p>
+        <div class="row g-3 mt-1">
+          <div class="col-sm-6"><div class="info-tile"><i class="bi bi-tools"></i><h3>Hands-on workshops</h3><p>Lab-based sessions where participants build, break and fix real systems.</p></div></div>
+          <div class="col-sm-6"><div class="info-tile"><i class="bi bi-mortarboard"></i><h3>Research colloquia</h3><p>Talks from visiting scientists on work at the edge of the field.</p></div></div>
+          <div class="col-sm-6"><div class="info-tile"><i class="bi bi-collection-play"></i><h3>Seminar series</h3><p>Recurring discussions that follow a theme across a semester.</p></div></div>
+          <div class="col-sm-6"><div class="info-tile"><i class="bi bi-briefcase"></i><h3>Technical training</h3><p>Short, practical courses on tools used in industry.</p></div></div>
+        </div>
+      </div>
+      <div class="col-lg-5" data-reveal style="--rd:.1s">
+        <div class="side-panel">
+          <h3>Why this portal exists</h3>
+          <p>Coordinators used to track sessions in spreadsheets, which led to duplicate entries, missing speaker details and seat requests nobody could verify.</p>
+          <p class="mb-0">Now every session has one record with a speaker, a venue and a hard seat limit. Students register in a click, and coordinators review proposals in one inbox.</p>
+        </div>
+        <div class="side-panel mt-3">
+          <h3>Topics we cover</h3>
+          <div class="d-flex flex-wrap gap-2">
+            {% for c in category_list %}<a class="cat-pill" style="--cat: {{ c.color }}" href="{% url 'workshops:list' %}?category={{ c.slug }}"><i class="bi {{ c.icon }}"></i> {{ c.name }}</a>{% endfor %}
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="text-center mt-5" data-reveal>
+      <a class="btn btn-glow btn-lg" href="{% url 'workshops:list' %}">See upcoming sessions</a>
+    </div>
+  </div>
+</section>
+{% endblock %}

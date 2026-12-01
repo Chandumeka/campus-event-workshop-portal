@@ -1,0 +1,39 @@
+{% extends "dashboard_base.html" %}
+{% block title %}Review proposal{% endblock %}
+{% block page_heading %}Review proposal{% endblock %}
+{% block page_actions %}<a href="{% url 'proposals:manage' %}" class="btn btn-outline-portal"><i class="bi bi-arrow-left"></i> All proposals</a>{% endblock %}
+{% block content %}
+<div class="row g-4">
+  <div class="col-lg-7">
+    <div class="panel">
+      <div class="d-flex justify-content-between gap-2 mb-3"><h2 class="h4 mb-0">{{ proposal.title }}</h2><span class="badge rounded-pill text-bg-{{ proposal.status_class }} align-self-start">{{ proposal.get_status_display }}</span></div>
+      <ul class="detail-list list-unstyled">
+        <li><i class="bi bi-person-video3"></i><div><b>{{ proposal.speaker_name }}</b><small>Proposed speaker</small></div></li>
+        <li><i class="bi bi-calendar3"></i><div><b>{{ proposal.suggested_date|date:"l, j F Y" }}</b><small>Suggested date</small></div></li>
+        <li><i class="bi bi-geo-alt"></i><div><b>{{ proposal.venue }}</b><small>Proposed venue</small></div></li>
+        <li><i class="bi bi-people"></i><div><b>{{ proposal.expected_capacity }} seats</b><small>Expected capacity</small></div></li>
+      </ul>
+      <h3 class="h6 mt-3">Description</h3>
+      <div class="prose">{{ proposal.description|linebreaks }}</div>
+      <hr>
+      <p class="small text-muted mb-0">Submitted by <b>{{ proposal.submitter_name }}</b> (<a href="mailto:{{ proposal.submitter_email }}">{{ proposal.submitter_email }}</a>) on {{ proposal.created_at|date:"j M Y, g:i A" }}.
+      {% if proposal.reviewed_by %}<br>Last reviewed by {{ proposal.reviewed_by.get_full_name|default:proposal.reviewed_by.username }} on {{ proposal.reviewed_at|date:"j M Y" }}.{% endif %}</p>
+    </div>
+  </div>
+  <div class="col-lg-5">
+    <div class="panel">
+      <h2 class="panel-title">Your decision</h2>
+      {% include "includes/_form_errors.html" %}
+      <form method="post" class="needs-validation" novalidate data-loading-form>
+        {% csrf_token %}
+        {% include "includes/_field.html" with field=form.status %}
+        {% include "includes/_field.html" with field=form.reviewer_notes %}
+        <button class="btn btn-glow w-100" type="submit"><span class="btn-label">Save decision</span></button>
+      </form>
+      {% if proposal.status == 'approved' %}
+        <a href="{% url 'workshops:create' %}?proposal={{ proposal.pk }}" class="btn btn-outline-portal w-100 mt-2"><i class="bi bi-calendar-plus"></i> Create workshop from this proposal</a>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

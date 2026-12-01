@@ -1,0 +1,22 @@
+{# Usage: include with w=<Workshop> #}
+<article class="workshop-card h-100" style="--cat: {{ w.category.color|default:'#2F6BFF' }}">
+  <div class="wc-top">
+    <span class="cat-pill"><i class="bi {{ w.category.icon|default:'bi-grid' }}"></i> {{ w.category.name|default:"General" }}</span>
+    <span class="badge rounded-pill text-bg-{{ w.status_class }}">{{ w.status_label }}</span>
+  </div>
+  <h3 class="wc-title"><a href="{{ w.get_absolute_url }}">{{ w.title }}</a></h3>
+  <p class="wc-speaker"><i class="bi bi-person-video3"></i> {{ w.speaker_name }}</p>
+  <ul class="wc-meta list-unstyled">
+    <li><i class="bi bi-calendar3"></i> {{ w.date|date:"D, j M Y" }}</li>
+    <li><i class="bi bi-clock"></i> {{ w.start_time|time:"g:i A" }} – {{ w.end_time|time:"g:i A" }}</li>
+    <li><i class="bi bi-geo-alt"></i> {{ w.venue }}</li>
+  </ul>
+  <div class="seat-meter" role="img" aria-label="{{ w.seats_taken }} of {{ w.seat_limit }} seats taken">
+    <div class="seat-meter-bar"><span style="width: {{ w.fill_percent }}%"></span></div>
+    <div class="seat-meter-label">
+      <span><strong>{{ w.seats_left }}</strong> of {{ w.seat_limit }} seats left</span>
+      {% if w.user_registered %}<span class="registered-flag"><i class="bi bi-check-circle-fill"></i> Registered</span>{% endif %}
+    </div>
+  </div>
+  <a href="{{ w.get_absolute_url }}" class="btn btn-card-cta w-100">View details <i class="bi bi-arrow-right-short"></i></a>
+</article>

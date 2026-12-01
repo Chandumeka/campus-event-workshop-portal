@@ -1,0 +1,6 @@
+{# Usage: include with profile=<Profile> size="sm|md|lg|xl" #}
+{% if profile.photo %}
+  <img class="avatar avatar-{{ size|default:'md' }}" src="{{ profile.photo.url }}" alt="Profile photo of {{ profile.display_name }}">
+{% else %}
+  <span class="avatar avatar-{{ size|default:'md' }} avatar-fallback" aria-hidden="true">{{ profile.initials }}</span>
+{% endif %}
